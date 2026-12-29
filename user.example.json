@@ -1,0 +1,7 @@
+{
+  "_comment": "Copy this into the users/ folder as e.g. users/michal.json (one file per Dexcom PATIENT account). The users/ folder is gitignored, so real credentials never get committed. Point USER_FILES at it in .env. Supply either username or account_id.",
+  "name": "Michal",
+  "username": "patient@example.com",
+  "password": "PATIENT-PASSWORD",
+  "region": "ous"
+}

@@ -9,3 +9,7 @@ build/
 .ruff_cache
 uv.lock
 docs/
+
+# Credentials
+.env
+users/
