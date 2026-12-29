@@ -13,3 +13,4 @@ docs/
 # Credentials
 .env
 users/
+DEPLOY.md
