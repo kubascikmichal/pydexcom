@@ -1,7 +1,8 @@
 {
-  "_comment": "Copy this into the users/ folder as e.g. users/michal.json (one file per Dexcom PATIENT account). The users/ folder is gitignored, so real credentials never get committed. Point USER_FILES at it in .env. Supply either username or account_id.",
-  "name": "Michal",
-  "username": "patient@example.com",
-  "password": "PATIENT-PASSWORD",
-  "region": "ous"
+  "_comment": "Copy into the users/ folder as e.g. users/home-follower.json (one file per FOLLOWER account; a follower account can see several patients). The users/ folder is gitignored, so credentials never get committed. Point USER_FILES at it in .env. accid/password come from the Dexcom Follow app's traffic - see FOLLOWER_ACCID_CAPTURE.md.",
+  "name": "home-follower",
+  "region": "ous",
+  "accid": "SUBSCRIBER-ACCOUNT-ID-UUID",
+  "password": "SUBSCRIBER-PASSWORD-UUID",
+  "device_key": "OPTIONAL-DEVICE-KEY-UUID"
 }

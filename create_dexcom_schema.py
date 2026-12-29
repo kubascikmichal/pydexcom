@@ -6,11 +6,16 @@ schema. The database itself must already exist.
 
 Same shape as create_libre_schema.py / create_carelink_schema.py: one row per
 patient in `app_user`, glucose rows in `cgm_reading`, deduplicated so re-reading
-the rolling 24h window backfills gaps missed while the uploader was down.
+the rolling window backfills gaps missed while the uploader was down.
 
-This schema is for the Dexcom *patient* (Share/Publisher) API, which pydexcom
-uses: it returns glucose readings only (value, trend, time), no patient
-details, so the human-readable name comes from the users/*.json file.
+The schema serves both uploaders:
+  - dexcom_db_data_uploading.py       (patient / Publisher API, via pydexcom)
+      keys app_user on account_id; writes glucose_mg_dl, trend, trend_arrow.
+  - dexcom_follower_uploading.py      (follower / Subscriber API)
+      keys app_user on patient_id (the subscription id); also writes trend_rate,
+      transmitter_id, is_backfilled and source='subscriber'.
+Both account_id and patient_id are nullable-unique, so each uploader upserts on
+its own key without colliding.
 """
 
 import os
@@ -22,23 +27,27 @@ from dotenv import load_dotenv
 SCHEMA_SQL = """
 CREATE SCHEMA IF NOT EXISTS dexcom;
 
--- One row per Dexcom patient (sensor wearer). account_id is the stable Dexcom
--- account id (UUID) that pydexcom resolves at login; name comes from the
--- users/*.json file since the Share API does not return it.
 CREATE TABLE IF NOT EXISTS dexcom.app_user (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    account_id TEXT NOT NULL UNIQUE,     -- Dexcom account id (UUID)
+    patient_id TEXT UNIQUE,              -- follower: subscription id
+    account_id TEXT UNIQUE,              -- patient: Dexcom account id (UUID)
     name TEXT,                           -- label from the account's JSON file
+    first_name TEXT,                     -- follower API, when provided
+    last_name TEXT,                      -- follower API, when provided
     region TEXT                          -- 'us', 'ous' or 'jp'
 );
 
 CREATE TABLE IF NOT EXISTS dexcom.cgm_reading (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES dexcom.app_user(id) ON DELETE CASCADE,
-    reading_time TIMESTAMPTZ NOT NULL,   -- reading time (DT), stored in UTC
-    glucose_mg_dl NUMERIC NOT NULL,      -- Value, mg/dL
-    trend TEXT,                          -- trend direction, e.g. 'Flat'
-    trend_arrow TEXT,                    -- unicode arrow, e.g. '→'
+    reading_time TIMESTAMPTZ NOT NULL,   -- reading time, stored in UTC
+    glucose_mg_dl NUMERIC NOT NULL,      -- mg/dL
+    trend TEXT,                          -- direction, e.g. 'Flat'
+    trend_arrow TEXT,                    -- unicode arrow (patient API)
+    trend_rate NUMERIC,                  -- mg/dL per minute (follower API)
+    transmitter_id TEXT,                 -- TXId (follower API)
+    is_backfilled BOOLEAN,               -- IsBackfilled (follower API)
+    source TEXT NOT NULL DEFAULT 'publisher',  -- 'publisher' or 'subscriber'
     UNIQUE (user_id, reading_time)
 );
 """
