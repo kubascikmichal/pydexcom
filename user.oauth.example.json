@@ -1,0 +1,7 @@
+{
+  "_comment": "Written automatically by dexcom_oauth_authorize.py - you do not create this by hand. One file per patient in the users/ folder (gitignored, so the refresh token is never committed). 'env' is SANDBOX|US|EU|JP. The refresh_token is rotated and rewritten on every poll; if it is lost or rejected, re-run dexcom_oauth_authorize.py <name>.",
+  "name": "michal",
+  "env": "EU",
+  "refresh_token": "ROTATING-REFRESH-TOKEN",
+  "unit": "mg/dL"
+}

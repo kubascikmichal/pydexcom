@@ -1,0 +1,14 @@
+[Unit]
+Description=Dexcom API v3 (OAuth) to PostgreSQL uploader
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+User=dexcom
+WorkingDirectory=/opt/pydexcom
+ExecStart=/opt/pydexcom/.venv/bin/python dexcom_oauth_uploading.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -8,12 +8,17 @@ Same shape as create_libre_schema.py / create_carelink_schema.py: one row per
 patient in `app_user`, glucose rows in `cgm_reading`, deduplicated so re-reading
 the rolling window backfills gaps missed while the uploader was down.
 
-The schema serves both uploaders:
+The schema serves three uploaders, each tagging rows with its own `source`:
   - dexcom_db_data_uploading.py       (patient / Publisher API, via pydexcom)
-      keys app_user on account_id; writes glucose_mg_dl, trend, trend_arrow.
+      keys app_user on account_id; writes glucose_mg_dl, trend, trend_arrow;
+      source='publisher'. Returns no data for G7 accounts (Dexcom-side).
   - dexcom_follower_uploading.py      (follower / Subscriber API)
       keys app_user on patient_id (the subscription id); also writes trend_rate,
-      transmitter_id, is_backfilled and source='subscriber'.
+      transmitter_id, is_backfilled; source='subscriber'.
+  - dexcom_oauth_uploading.py         (official Dexcom API v3, OAuth)
+      keys app_user on account_id = 'v3:<name>'; writes glucose_mg_dl, trend,
+      trend_rate, transmitter_id; source='v3'. The automatic path that DOES
+      return G7 data (retrospective, ~1-3h behind). See dexcom_oauth_authorize.py.
 Both account_id and patient_id are nullable-unique, so each uploader upserts on
 its own key without colliding.
 """
